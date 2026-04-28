@@ -1,0 +1,25 @@
+\begin{table}[ht]
+\centering
+\caption{Average reasoning tokens per query for original vs. agent-generated queries across low, medium, and high reasoning efforts at ranking depths $d \in \{10, 20, 50\}$.}
+\label{tab:avg-reasoning-tokens-for-ranking}
+\resizebox{0.75\columnwidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{d} & \textbf{Original} & \multicolumn{4}{c}{\textbf{Agent generated}} \\
+\cline{3-6}
+& & \textbf{Low} & \textbf{Medium} & \textbf{High} & \textbf{All} \\
+\midrule
+\multicolumn{6}{c}{\textit{gpt-oss-20b}} \\
+10 & 1108.08 & 906.37 & 680.77 & 634.36 & 661.28 \\
+20 & 1283.86 & 1021.99 & 819.93 & 756.95 & 789.54 \\
+50 & 5348.67 & 4282.76 & 3539.33 & 3261.61 & 3396.84 \\
+\midrule
+\multicolumn{6}{c}{\textit{gpt-oss-120b}} \\
+10 & 882.82 & 773.43 & 657.46 & 640.10 & 653.29 \\
+20 & 1149.42 & 1061.56 & 929.74 & 909.13 & 924.65 \\
+50 & 4809.54 & 4299.48 & 3822.99 & 3764.48 & 3816.80 \\
+\bottomrule
+\end{tabular}
+}
+
+\end{table}

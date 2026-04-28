@@ -1,0 +1,21 @@
+\begin{table}[tbh]
+\centering
+\caption{Variance analysis of the oss-120b-med search agent with reranking $d=20$ across 5 independent runs. The final top-5 candidates are passed to the agent. Accuracy (Acc.) and Calibration Error (Calib.) report means with 95\% CIs. }
+\vspace{-0.2cm}
+\label{tab:run_variance}
+\resizebox{0.8\columnwidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Run} & \textbf{Srs.} & \textbf{Recall} & \textbf{Acc. (CI)} & \textbf{Calib. (CI)} \\
+\midrule
+Run 1 & 10.38 & 59.61 & 53.96 (0.07) & 34.77 (0.11) \\
+Run 2 & 10.25 & 59.70 & 52.29 (0.00) & 34.93 (0.00) \\
+Run 3 & 10.06 & 58.17 & 50.74 (0.16) & 36.90 (0.36) \\
+Run 4 & 10.10 & 58.13 & 52.51 (0.07) & 33.74 (0.05) \\
+Run 5 & 10.06 & 58.66 & 51.86 (0.17) & 35.42 (0.28) \\
+\midrule
+\textbf{Average} & \textbf{10.17} & \textbf{58.85 (0.94)} & \textbf{52.27 (1.45)} & \textbf{35.15 (1.44)} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

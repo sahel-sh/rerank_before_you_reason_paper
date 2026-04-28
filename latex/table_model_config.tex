@@ -1,0 +1,23 @@
+\begin{table}[tbh]
+\centering
+\caption{Architectural parameters used for FLOPs estimation of qwen3-0.6b-reranker and gpt-oss-20b models. $*$The max context length of 32k is used for serving the reranker model with vLLM.}
+\vspace{-0.2cm}
+\label{tab:arch}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcc}
+\toprule
+Parameter & qwen3-0.6b-reranker & gpt-oss-20b \\
+\midrule
+Layers $L$ & 28 & 24 \\
+Hidden size $d$ & 1{,}024 & 2{,}880 \\
+FFN / expert size $d_{\text{ff}}$ & 3{,}072 & 2{,}880 \\
+Attention type & GQA ($n_{\text{q}}=16,\, n_{\text{kv}}=8$) & GQA ($n_{\text{q}}=64,\, n_{\text{kv}}=8$) \\
+$r_{\text{attn}}$ & 0.5 & 0.125 \\
+MoE experts ($k$/total) & Dense ($k=1$) & $k=4/32$ \\
+Activation & SwiGLU ($\alpha=3$) & SwiGLU ($\alpha=3$) \\
+Layer pattern & full attention & 12 full + 12 sliding ($W=128$) \\
+Max context length $T$ & 32{,}768$^{*}$ & 131{,}072 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

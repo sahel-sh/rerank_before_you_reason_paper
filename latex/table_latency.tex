@@ -1,0 +1,22 @@
+\begin{table}[tbh]
+\centering
+
+\caption{Average latency measurements \textit{(seconds/query)} for oss-120b search agent at varying rank-$d$ and reasoning efforts.}
+\vspace{-1mm}
+\label{tab:latency}
+\resizebox{0.35\columnwidth}{!}{
+\begin{tabular}{cccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{Reasoning Effort}} \\
+\cmidrule(lr){2-4} 
+\textbf{d} & \textbf{Low} & \textbf{Medium} & \textbf{High} \\
+\midrule
+0  &  0.8  & 9.0  & 184.7 \\
+10 &  2.7  & 11.7 & 175.8 \\
+20 &  4.0  & 16.3 & 168.3 \\
+50 &  15.2 & 60.0 & 150.7 \\
+\bottomrule
+\end{tabular}
+\vspace{-3mm}
+}
+\end{table}

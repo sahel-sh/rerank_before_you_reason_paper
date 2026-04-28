@@ -1,0 +1,41 @@
+\begin{table}[tbh]
+\caption{Hardware configuration for (a) reranking-only and (b) end-to-end deep research experiments.}
+\label{tab:hardware_all}
+\centering
+\begin{minipage}{0.33\textwidth}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{l l l  c}
+\toprule
+\multicolumn{4}{c}{\textbf{Reranking-only Experiments}} \\
+\midrule
+Model & Reasoning & GPU Type & \#GPUs \\
+\midrule
+oss-20b & Low, Medium &  H200 & 1 \\
+oss-120b & Low, Medium &  H200 & 1 \\
+\bottomrule
+\end{tabular}
+}
+\caption*{(a)}
+\end{minipage}
+\begin{minipage}{0.43\textwidth}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{l l l l c}
+\toprule
+\multicolumn{5}{c}{\textbf{End-to-end Deep Research Experiments}} \\
+\midrule
+Model & Reasoning & Reranking & GPU Type & \#GPUs \\
+\midrule
+oss-20b & low, med, high & N/A ($d=0$) & H200 & 1 \\
+oss-20b & low, med, high & listwise ($d>0$) & H200 & 2 \\
+oss-120b & low, med, high & N/A ($d=0$) & H200 & 1 \\
+oss-120b & low, med, high & listwise ($d>0$) & H200 & 2 \\
+\midrule
+oss-20b & low, med, high & cross-encoder ($d>0$) & BW 6000 & 2 \\
+\bottomrule
+\end{tabular}
+}
+\caption*{(b)}
+\vspace{-0.2cm}
+\end{minipage}
+
+\end{table}

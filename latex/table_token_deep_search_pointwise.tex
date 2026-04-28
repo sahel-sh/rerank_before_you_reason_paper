@@ -1,0 +1,51 @@
+\begin{table*}[tbh]
+\centering
+\caption{End-to-end token usage ($10^6$) for deep search and reranking. The total token usage is decomposed into Input, Cache, Output, and Reasoning components. Cache refers to the portion of input tokens served from cache, and Reasoning refers to the subset of output tokens used for reasoning. All experiments utilize qwen3-reranker-0.6b as the reranker within the pipeline.}
+\label{tab:deep_search_tokens_pointwise}
+\vspace{-0.1cm}
+\setlength{\tabcolsep}{5pt}
+
+\resizebox{0.65\textwidth}{!}{
+\begin{tabular}{l c
+r r r r r
+r r r r r}
+\toprule
+
+& &
+\multicolumn{5}{c}{\textbf{Search Token Usage ($10^6$)}} &
+\multicolumn{5}{c}{\textbf{Ranking Token Usage ($10^6$)}} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-12}
+
+\textbf{Search Agent} & \textbf{d}
+& \textbf{Inp.} & \textbf{Cache} & \textbf{Out.} & \textbf{Reas.} & \textbf{Total}
+& \textbf{Inp.} & \textbf{Cache} & \textbf{Out.} & \textbf{Reas.} & \textbf{Total} \\
+
+\midrule
+
+(0a) oss-20b-low   & 0  & 9.17   & 4.31   & 0.38  & 0.23  & 9.55   & -- & -- & -- & -- & -- \\
+(0b) oss-20b-med   & 0  & 294.99 & 263.93 & 3.24  & 2.85  & 298.24 & -- & -- & -- & -- & -- \\
+(0c) oss-20b-high  & 0  & 1456.70 & 1385.89 & 10.42 & 9.74  & 1467.12 & -- & -- & -- & -- & -- \\
+
+\midrule
+
+(1a) oss-20b-low   & 10 & 9.83   & 4.80   & 0.38  & 0.23  & 10.21  & 10.40 & 1.41 & 0.02 & 0.00 & 10.42 \\
+(1b) oss-20b-med   & 10 & 290.62 & 259.30 & 3.10  & 2.71  & 293.72 & 64.44 & 8.11 & 0.11 & 0.00 & 64.55 \\
+(1c) oss-20b-high  & 10 & 1493.98 & 1431.00 & 9.99  & 9.32  & 1503.98 & 133.91 & 17.04 & 0.24 & 0.00 & 134.15 \\
+
+\midrule
+
+(2a) oss-20b-low   & 20 & 9.66   & 4.70   & 0.39  & 0.24  & 10.05  & 20.61 & 2.86 & 0.04 & 0.00 & 20.65 \\
+(2b) oss-20b-med   & 20 & 286.36 & 255.72 & 3.10  & 2.70  & 289.46 & 127.25 & 16.08 & 0.22 & 0.00 & 127.47 \\
+(2c) oss-20b-high  & 20 & 1382.45 & 1318.65 & 9.91  & 9.25  & 1392.36 & 268.66 & 33.86 & 0.47 & 0.00 & 269.13 \\
+
+\midrule
+
+(3a) oss-20b-low   & 50 & 9.58   & 4.63   & 0.38  & 0.23  & 9.96   & 51.24 & 7.17 & 0.09 & 0.00 & 51.33 \\
+(3b) oss-20b-med   & 50 & 281.67 & 251.82 & 3.02  & 2.63  & 284.69 & 310.16 & 39.20 & 0.54 & 0.00 & 310.70 \\
+(3c) oss-20b-high  & 50 & 1790.27 & 1729.16 & 9.37  & 8.71  & 1799.64 & 649.84 & 81.11 & 1.15 & 0.00 & 650.99 \\
+
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.2cm}
+\end{table*}

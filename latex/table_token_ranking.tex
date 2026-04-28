@@ -1,0 +1,42 @@
+\begin{table}[tbh]
+\centering
+\caption{Reranking token usage ($10^6$) in the one-shot retrieval setting, where the full question is used as the query. Total usage is decomposed into Input, Cache, Output, and Reasoning. Cache denotes input tokens served from cache, and Reasoning denotes output tokens used for reasoning.}
+\label{tab:retrieval_token_stats}
+\vspace{-0.2cm}
+\setlength{\tabcolsep}{5pt}
+
+\resizebox{0.85\columnwidth}{!}{
+\begin{tabular}{l c
+r r r r r}
+\toprule
+
+\textbf{Reranker} & \textbf{d}
+& \textbf{Inp.} & \textbf{Cache}
+& \textbf{Out.} & \textbf{Reas.}
+& \textbf{Total} \\
+
+\midrule
+
+(1a) oss-20b-low   & 10 & 4.40 & 0.13 & 0.95 & 0.92 & 5.35 \\
+(1b) oss-20b-med   & 10 & 4.40 & 0.13 & 2.05 & 2.01 & 6.45 \\
+(1c) oss-120b-low  & 10 & 4.40 & 0.13 & 0.77 & 0.73 & 5.17 \\
+(1d) oss-120b-med  & 10 & 4.40 & 0.13 & 0.95 & 0.91 & 5.35 \\
+
+\midrule
+
+(2a) oss-20b-low   & 20 & 8.41 & 0.13 & 1.12 & 1.07 & 9.53 \\
+(2b) oss-20b-med   & 20 & 8.41 & 0.13 & 2.45 & 2.39 & 10.86 \\
+(2c) oss-120b-low  & 20 & 8.41 & 0.13 & 1.02 & 0.95 & 9.43 \\
+(2d) oss-120b-med  & 20 & 8.41 & 0.13 & 1.27 & 1.19 & 9.68 \\
+
+\midrule
+
+(3a) oss-20b-low   & 50 & 33.62 & 0.85 & 4.65 & 4.44 & 38.26 \\
+(3b) oss-20b-med   & 50 & 33.63 & 0.85 & 10.55 & 10.29 & 44.18 \\
+(3c) oss-120b-low  & 50 & 33.64 & 0.85 & 4.26 & 3.99 & 37.90 \\
+(3d) oss-120b-med  & 50 & 33.64 & 0.85 & 5.30 & 5.01 & 38.94 \\
+
+\bottomrule
+\end{tabular}
+}
+\end{table}

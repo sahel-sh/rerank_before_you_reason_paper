@@ -1,0 +1,25 @@
+\begin{table}[tbh]
+\centering
+\caption{Reranking effectiveness in a one-shot setting: the original query retrieves 100 candidates via qwen3-embedding-8b; top-$d \in \{10,20,50\}$ are reranked using oss-20b and oss-120b listwise rerankers. Relevance is judged using evidence documents.}
+\vspace{-2mm}
+\label{tab:retrieval_evidence}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Retriever/Reranker} & \textbf{d} & \textbf{NDCG@5} & \textbf{NDCG@10} & \textbf{Recall@5} & \textbf{Recall@10} \\ \midrule
+(0) qwen3-emb-8b & 0 & 19.72 & 20.74 & 14.91 & 20.77 \\ \midrule
+(1a) oss-20b-low & 10 & 27.30 & 25.33 & 18.48 & 20.77 \\
+(1b) oss-20b-med & 10 & 28.34 & 25.92 & 19.07 & 20.77 \\
+(1c) oss-120b-low & 10 & 29.64 & 26.68 & 19.69 & 20.77 \\
+(1d) oss-120b-med & 10 & 29.78 & 26.82 & 19.60 & 20.77 \\ \midrule
+(2a) oss-20b-low & 20 & 32.28 & 29.85 & 22.54 & 25.09 \\
+(2b) oss-20b-med & 20 & 34.37 & 31.50 & 23.85 & 26.06 \\
+(2c) oss-120b-low & 20 & 35.69 & 32.30 & 24.52 & 26.28 \\
+(2d) oss-120b-med & 20 & 36.63 & 33.01 & 25.13 & 26.70 \\ \midrule
+(3a) oss-20b-low & 50 & 35.89 & 33.29 & 25.42 & 28.41 \\
+(3b) oss-20b-med & 50 & 39.86 & 36.66 & 28.11 & 31.02 \\
+(3c) oss-120b-low & 50 & 44.10 & 39.87 & 30.87 & 33.14 \\
+(3d) oss-120b-med & 50 & 46.05 & 41.50 & 32.17 & 34.40 \\ \bottomrule
+\end{tabular}}
+\vspace{-0.25cm}
+\end{table}

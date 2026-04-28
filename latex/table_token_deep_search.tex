@@ -1,0 +1,66 @@
+\setlength{\tabcolsep}{7pt}
+
+\begin{table*}[tbh]
+\centering
+\caption{End-to-end token usage ($10^6$) for deep search and reranking. The total token usage is decomposed into Input, Cache, Output, and Reasoning components. Cache refers to the portion of input tokens served from cache, and Reasoning refers to the subset of output tokens used for reasoning.}
+\vspace{-0.1cm}
+\label{tab:deep_search_tokens}
+
+\setlength{\tabcolsep}{5pt}
+
+\resizebox{0.65\textwidth}{!}{
+\begin{tabular}{l c
+r r r r r
+r r r r r}
+\toprule
+
+& &
+\multicolumn{5}{c}{\textbf{Search Token Usage ($10^6$)}} &
+\multicolumn{5}{c}{\textbf{Ranking Token Usage ($10^6$)}} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-12}
+
+\textbf{Search Agent} & \textbf{d}
+& \textbf{Inp.} & \textbf{Cache} & \textbf{Out.} & \textbf{Reas.} & \textbf{Total}
+& \textbf{Inp.} & \textbf{Cache} & \textbf{Out.} & \textbf{Reas.} & \textbf{Total} \\
+
+\midrule
+
+(0a) oss-20b-low   & 0  & 9.17   & 4.31   & 0.38  & 0.23  & 9.55   & -- & -- & -- & -- & -- \\
+(0b) oss-20b-med   & 0  & 294.99 & 263.93 & 3.24  & 2.85  & 298.24 & -- & -- & -- & -- & -- \\
+(0c) oss-20b-high  & 0  & 1456.70 & 1385.89 & 10.42 & 9.74  & 1467.12 & -- & -- & -- & -- & -- \\
+(0d) oss-120b-low  & 0  & 12.05  & 6.29   & 0.46  & 0.27  & 12.51  & -- & -- & -- & -- & -- \\
+(0e) oss-120b-med  & 0  & 186.30 & 158.96 & 2.17  & 1.78  & 188.47 & -- & -- & -- & -- & -- \\
+(0f) oss-120b-high & 0  & 1044.14 & 19.15 & 7.41  & 6.69  & 1051.55 & -- & -- & -- & -- & -- \\
+
+\midrule
+
+(1a) oss-20b-low   & 10 & 9.33   & 4.43   & 0.37  & 0.22  & 9.70   & 8.78   & 0.81  & 1.66  & 1.58  & 10.43 \\
+(1b) oss-20b-med   & 10 & 273.95 & 244.36 & 2.94  & 2.56  & 276.89 & 54.02  & 5.48  & 7.89  & 7.37  & 61.91 \\
+(1c) oss-20b-high  & 10 & 2116.71 & 2053.07 & 9.72  & 9.04  & 2126.44 & 117.82 & 8.27  & 16.18 & 15.05 & 134.01 \\
+(1d) oss-120b-low  & 10 & 11.28  & 5.73   & 0.45  & 0.26  & 11.73  & 9.99   & 0.94  & 1.63  & 1.54  & 11.62 \\
+(1e) oss-120b-med  & 10 & 176.70 & 150.25 & 2.05  & 1.66  & 178.74 & 44.49  & 4.86  & 6.30  & 5.87  & 50.79 \\
+(1f) oss-120b-high & 10 & 988.14 & 16.98  & 6.96  & 6.28  & 995.11 & 103.83 & 7.65  & 14.39 & 13.37 & 118.22 \\
+
+\midrule
+
+(2a) oss-20b-low   & 20 & 9.42   & 4.48   & 0.38  & 0.23  & 9.80   & 17.33  & 1.22  & 1.94  & 1.80  & 19.27 \\
+(2b) oss-20b-med   & 20 & 280.11 & 250.30 & 2.94  & 2.55  & 283.05 & 106.50 & 7.95  & 9.89  & 8.97  & 116.39 \\
+(2c) oss-20b-high  & 20 & 1312.93 & 1249.37 & 9.23  & 8.57  & 1322.16 & 221.04 & 22.11 & 19.17 & 17.23 & 240.21 \\
+(2d) oss-120b-low  & 20 & 11.09  & 5.59   & 0.45  & 0.25  & 11.54  & 19.38  & 1.35  & 2.27  & 2.10  & 21.64 \\
+(2e) oss-120b-med  & 20 & 166.83 & 143.10 & 1.97  & 1.58  & 168.79 & 83.82  & 6.12  & 8.76  & 8.00  & 92.58 \\
+(2f) oss-120b-high & 20 & 938.71 & 21.39  & 6.80  & 6.11  & 945.51 & 196.08 & 16.98 & 20.19 & 18.40 & 216.27 \\
+
+\midrule
+
+(3a) oss-20b-low   & 50 & 9.38   & 4.43   & 0.37  & 0.22  & 9.75   & 68.25  & 2.20  & 7.96  & 7.43  & 76.22 \\
+(3b) oss-20b-med   & 50 & 261.89 & 232.91 & 2.85  & 2.47  & 264.74 & 411.93 & 13.57 & 40.87 & 37.35 & 452.80 \\
+(3c) oss-20b-high  & 50 & 1875.47 & 1814.56 & 9.12  & 8.47  & 1884.60 & 874.06 & 40.73 & 80.98 & 73.34 & 955.04 \\
+(3d) oss-120b-low  & 50 & 11.39  & 5.88   & 0.45  & 0.25  & 11.84  & 77.85  & 2.42  & 9.16  & 8.48  & 87.01 \\
+(3e) oss-120b-med  & 50 & 161.82 & 137.93 & 1.92  & 1.54  & 163.74 & 329.60 & 10.22 & 35.21 & 32.24 & 364.81 \\
+(3f) oss-120b-high & 50 & 861.83 & 63.46  & 6.47  & 5.80  & 868.30 & 746.78 & 25.34 & 79.04 & 72.26 & 825.81 \\
+
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.2cm}
+\end{table*}

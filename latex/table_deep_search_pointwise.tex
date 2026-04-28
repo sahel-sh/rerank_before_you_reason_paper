@@ -1,0 +1,32 @@
+\begin{table}[tbh]
+\centering
+
+\caption{End-to-end effectiveness of deep research agents under low/medium/high reasoning with reranking depths $d \in \{0,10,20,50\}$ using qwen3-reranker-0.6b. The final top-5 candidates are passed to the search agent. Accuracy (Acc.) and Calibration Error (Calib.) are reported as means with 95\% CIs.}
+
+\vspace{-0.1cm}
+\label{tab:deep_search_pointwise}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Search Agent} & \textbf{d} & \textbf{Srs.} & \textbf{Recall} & \textbf{Acc. (CI)} & \textbf{Calib. (CI)} \\
+\midrule
+(0a) oss-20b-low    & 0  & 2.08  & 18.92 & 17.33 (0.16) & 36.62 (0.10) \\
+(0b) oss-20b-med    & 0  & 13.78 & 44.00 & 35.59 (0.13) & 33.94 (0.05) \\
+(0c) oss-20b-high   & 0  & 29.77 & 56.16 & 41.38 (0.17) & 22.81 (0.21) \\
+\midrule
+(1a) oss-20b-low    & 10 & 2.16  & 19.70 & 18.41 (0.12) & 34.64 (0.40) \\
+(1b) oss-20b-med    & 10 & 13.65 & 47.64 & 39.14 (0.22) & 30.42 (0.32) \\
+(1c) oss-20b-high   & 10 & 28.56 & 59.96 & 46.44 (0.20) & 22.83 (0.05) \\
+\midrule
+(2a) oss-20b-low    & 20 & 2.13  & 21.22 & 19.28 (0.11) & 33.93 (0.12) \\
+(2b) oss-20b-med    & 20 & 13.46 & 51.75 & 43.11 (0.07) & 31.41 (0.02) \\
+(2c) oss-20b-high   & 20 & 28.59 & 63.47 & 48.38 (0.17) & 22.04 (0.38) \\
+\midrule
+(3a) oss-20b-low    & 50 & 2.13  & 22.79 & 23.37 (0.11) & 32.83 (0.16) \\
+(3b) oss-20b-med    & 50 & 13.13 & 53.52 & 44.70 (0.18) & 29.42 (0.08) \\
+(3c) oss-20b-high   & 50 & 27.67 & 66.63 & 52.91 (0.16) & 18.27 (0.24) \\
+\bottomrule
+\end{tabular}
+
+}
+\end{table}

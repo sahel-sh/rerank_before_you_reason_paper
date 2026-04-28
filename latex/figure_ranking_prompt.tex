@@ -1,0 +1,18 @@
+\begin{figure*}[!tbh]
+\tiny
+\justifying
+\begin{minted}[fontsize=\tiny, frame=lines, frame=single,linenos=false,breaklines,breaksymbol=,escapeinside=||,bgcolor=LightGray]{text}
+"""You are RankLLM, an intelligent assistant that can rank passages based on their relevance to the query. Given a query and a passage list, you first think about the reasoning process in mind and then provide the answer (i.e., the reranked passage list). Do not include any other text in your response.
+
+I will provide you with {num} passages, each indicated by a numerical identifier []. Rank the passages based on their relevance to the search query: {query}.
+
+[1] {candidate}
+...
+
+Search Query: {query}.
+Rank the {num} passages above based on their relevance to the search query. All passages should be included and listed using identifiers, in descending order of relevance. The format of the answer should be [] > [], e.g., [2] > [1]."""
+\end{minted}
+\vspace*{-0.6cm}
+\caption{Inference prompt for listwise reranking.}
+\label{fig:reranking-prompt}
+\end{figure*}

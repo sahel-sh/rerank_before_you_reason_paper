@@ -1,0 +1,43 @@
+\begin{table}[tbh]
+\centering
+
+\caption{End-to-end effectiveness of deep research agents under low/medium/high reasoning with reranking depths $d \in \{0,10,20,50\}$. The final top-5 candidates are passed to the agent. Accuracy (Acc.) and Calibration Error (Calib.) report means with 95\% CIs.}
+\vspace{-0.1cm}
+\label{tab:deep_search}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Search Agent} & \textbf{d} & \textbf{Srs.} & \textbf{Recall} & \textbf{Acc. (CI)} & \textbf{Calib. (CI)} \\
+\midrule
+(0a) oss-20b-low    & 0  & 2.08  & 18.92 & 17.33 (0.16) & 36.62 (0.10) \\
+(0b) oss-20b-med    & 0  & 13.78 & 44.00 & 35.59 (0.13) & 33.94 (0.05) \\
+(0c) oss-20b-high   & 0  & 29.77 & 56.16 & 41.38 (0.17) & 22.81 (0.21) \\
+(0d) oss-120b-low   & 0  & 2.49  & 25.37 & 28.17 (0.07) & 39.76 (0.36) \\
+(0e) oss-120b-med   & 0  & 11.22 & 47.22 & 40.43 (0.13) & 40.14 (0.07) \\
+(0f) oss-120b-high  & 0  & 26.37 & 61.43 & 51.20 (0.24) & 35.82 (0.19) \\
+\midrule
+(1a) oss-20b-low    & 10 & 2.10  & 22.17 & 19.64 (0.11) & 35.16 (0.09) \\
+(1b) oss-20b-med    & 10 & 13.05 & 49.08 & 39.04 (0.18) & 31.33 (0.11) \\
+(1c) oss-20b-high   & 10 & 28.66 & 63.38 & 48.31 (0.11) & 21.28 (0.16) \\
+(1d) oss-120b-low   & 10 & 2.39  & 27.29 & 31.76 (0.17) & 36.92 (0.19) \\
+(1e) oss-120b-med   & 10 & 10.76 & 53.91 & 48.65 (0.07) & 35.60 (0.13) \\
+(1f) oss-120b-high  & 10 & 25.20 & 65.62 & 54.65 (0.39) & 31.83 (0.16) \\
+\midrule
+(2a) oss-20b-low    & 20 & 2.12  & 24.31 & 22.96 (0.08) & 35.51 (0.26) \\
+(2b) oss-20b-med    & 20 & 13.18 & 54.98 & 43.39 (0.07) & 31.78 (0.07) \\
+(2c) oss-20b-high   & 20 & 27.67 & 68.81 & 52.70 (0.17) & 19.70 (0.16) \\
+(2d) oss-120b-low   & 20 & 2.38  & 33.13 & 36.92 (0.08) & 36.00 (0.07) \\
+(2e) oss-120b-med   & 20 & 10.38 & 59.61 & 53.96 (0.07) & 34.77 (0.11) \\
+(2f) oss-120b-high  & 20 & 24.51 & 68.58 & 58.99 (0.13) & 30.09 (0.22) \\
+\midrule
+(3a) oss-20b-low    & 50 & 2.09  & 28.43 & 25.73 (0.17) & 31.30 (0.20) \\
+(3b) oss-20b-med    & 50 & 12.71 & 59.73 & 49.11 (0.08) & 28.40 (0.09) \\
+(3c) oss-20b-high   & 50 & 27.09 & 71.29 & 55.97 (0.13) & 17.59 (0.00) \\
+(3d) oss-120b-low   & 50 & 2.38  & 37.75 & 42.65 (0.11) & 32.34 (0.11) \\
+(3e) oss-120b-med   & 50 & 10.16 & 65.60 & 57.97 (0.12) & 33.77 (0.10) \\
+(3f) oss-120b-high  & 50 & 23.13 & 74.86 & 63.35 (0.12) & 29.60 (0.24) \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.4cm}
+\end{table}

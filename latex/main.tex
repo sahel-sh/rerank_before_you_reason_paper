@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[final]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+\usepackage{subcaption}
+% tables
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+
+\usepackage{amsmath} 
+
+% references
+\usepackage{cleveref}
+
+\usepackage{enumitem}
+
+%prompts
+\usepackage[cachedir=minted-cache]{minted}
+%\usepackage[frozencache=true,cachedir=minted-cache]{minted} 
+\usepackage{ragged2e}
+\definecolor{LightGray}{gray}{0.9}
+\PassOptionsToPackage{dvipsnames}{xcolor}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Rerank Before You Reason: Analyzing Reranking Tradeoffs through Effective Token Cost in Deep Search Agents}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{Sahel Sharifymoghaddam \and Jimmy Lin \\
+  David R.\ Cheriton School of Computer Science,\\
+ University of Waterloo, Canada \\
+  \texttt{\{sahel.sharifymoghaddam,jimmylin\}@uwaterloo.ca} }
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Deep research agents rely on iterative retrieval and reasoning to answer complex queries, but scaling test-time computation raises significant efficiency concerns. We study how to allocate reasoning budget in deep search pipelines, focusing on the role of listwise reranking. Using the BrowseComp-Plus benchmark, we analyze tradeoffs between model scale, reasoning effort, reranking depth, and total token cost via a novel effective token cost (ETC) metric. Our results show that reranking consistently improves retrieval and end-to-end accuracy, and that moderate reranking often yields larger gains than increasing search-time reasoning, achieving comparable accuracy at substantially lower cost. All our code is available at \url{https://github.com/sahel-sh/DeepHone}.
+\end{abstract}
+
+
+
+\section{Introduction and Related Work}
+Deep research agents~\cite{huang2025deep, selfrag} combine large language models (LLMs) with iterative retrieval and reasoning to answer complex, multi-hop queries that exceed the scope of single-round retrieval-augmented generation (RAG)~\cite{lewis2020retrieval, ram2023context}. By decomposing queries into sequences of search actions and reasoning over intermediate evidence, such agents achieve strong performance on reasoning-intensive benchmarks~\cite{huang2025deep, zhang2025survey}. However, scaling test-time computation in this manner introduces substantial overhead, making deep search increasingly constrained by efficiency rather than accuracy alone~\cite{agenttts}.
+
+Recent work has emphasized improving efficiency in LLM-based systems, particularly for long-context and multi-step reasoning. Techniques such as prompt caching~\cite{gim2024prompt} and prefix reuse reduce input costs, while methods like AgentDiet~\cite{agentdiet} reduce redundant context in agent trajectories. Nevertheless, retrieval-stage efficiency remains less understood, as many evaluations rely on opaque web search APIs that conflate retrieval quality with external service behavior~\cite{huang2025deep}.
+
+To address this limitation, Chen et al. introduce BrowseComp-Plus~\cite{browsecompplus} for controlled analysis of deep research by fixing the retrieval stage to a human-verified document corpus. Their experimental results show that stronger retrievers can simultaneously improve effectiveness and reduce search calls, while increased reasoning effort in agents often yields gains at higher token cost. Despite this progress, the role of \emph{reranking} in deep research pipelines remains underexplored. While rerankers are standard in information retrieval systems, their interaction with agentic reasoning and their cost-effectiveness in multi-turn search have not been systematically studied.
+
+In this work, we analyze listwise reranking~\cite{rankgpt,rankllm} in deep search using the BrowseComp-Plus setup. We introduce a simple and practical \emph{Effective Token Cost (ETC)} metric to quantify efficiency--effectiveness tradeoffs. Our results show that reranking consistently improves retrieval quality and reduces end-to-end token cost, with lightweight reasoning at this stage providing the best cost--effectiveness balance. We further extend ETC to heterogeneous settings, showing that smaller cross-encoder~\cite{monobert, monot5} rerankers retain most of the end-to-end accuracy gains of listwise reranking while further reducing ETC.
+
+\vspace{-0.1cm}
+\section{Experimental Setup}
+We adopt the BrowseComp-Plus setup, where LLMs perform agentic search by iteratively generating queries and invoking a retrieval tool. We use the same search prompt as shown in \Cref{fig:search-prompt} and the same retriever, qwen3-embedding-8b~\cite{qwen3}, as in the original setup throughout.
+
+
+
+OpenAI's gpt-oss-20b and gpt-oss-120b act as search agents under low, medium, and high reasoning settings. Unlike approaches that toggle thinking (e.g., qwen3 family) or cap thinking tokens (e.g.,  vLLM inference), these models vary reasoning effort via system prompts. Following OpenAI guidelines, maximum output lengths are set to 2k, 8k, and 16k tokens. All experiments use the full dataset of 830 deep search queries.
+
+
+\paragraph{Retrieval and Reranking.}
+At each iteration, the retriever returns the top-5 documents per query; these are then truncated to 512 tokens each before being passed to the search agent to control context growth.
+With reranking, the top-$d$ candidates ($d \in {10, 20, 50}$) are first retrieved, truncated, then reranked, and the final top-5 are passed to the agent. For cost--effectiveness consistency, we use oss-20b and oss-120b as zero-shot listwise rerankers (prompt in~\Cref{fig:reranking-prompt}). Reranking uses RankLLM~\cite{rankllm} with window size 20; for $d=50$, a sliding window with stride 10 is applied. An ablation study uses qwen3-reranker-0.6 to evaluate a heterogeneous setup.
+
+\paragraph{Hardware Setup.}
+All inference runs on vLLM (v0.13.0) using NVIDIA H200 (141GB) or RTX PRO 6000 Blackwell Max-Q (96GB) GPUs (full list in \Cref{tab:hardware_all}). Search and reranking are executed on separate GPUs to avoid KV-cache and throughput interference. Rerankers use a 32k context length, while search agents use up to 128k with automatic truncation in multi-turn settings.
+
+\paragraph{Evaluation Metrics.}
+Retrieval is evaluated with Recall@5/10 and NDCG@5/10. End-to-end evaluation follows the BrowseComp-Plus protocol, reporting Accuracy (LLM-as-a-judge), Recall, number of Search Calls, and Calibration Error~\cite{phan2025humanity}. Accuracy is computed using oss-120b with the BrowseComp-Plus judging prompt (\Cref{fig:judging-prompt}), averaged over five evaluations per run. Due to compute limits, each configuration is run once; cross-run variance is analyzed in Appendix~\ref{app:cross-run variance}.
+
+
+\section{Effective Token Cost}
+To quantify the efficiency--effectiveness tradeoff, we define the \emph{Effective Token Cost} (ETC), a metric that accounts for hardware and financial cost disparities across token types:
+\begin{equation}
+\textrm{ETC} = \textrm{Input}_{nc} + \alpha \cdot \textrm{Input}_{c} + \beta \cdot \textrm{Output}_{t}
+\end{equation}
+
+\input{latex/table_ranking}
+\noindent Here, $\textrm{Input}_{nc}$, $\textrm{Input}_{c}$, and $\textrm{Output}_{t}$ represent non-cached input, cached input, and total generated output tokens (including reasoning tokens), respectively. This configurable formulation enables principled comparisons across diverse infrastructure regimes by adjusting the caching discount ($\alpha \in \{0.1, 0.3, 0.5\}$) and the output premium ($\beta \in \{3, 5, 7\}$).
+
+
+ In high-throughput deployments using vLLM, these parameters serve as proxies for system throughput: $\alpha$ models the efficiency of prefix reuse during prefill, while $\beta$ accounts for the significantly lower tokens per second (TPS) achieved during the resource-intensive auto-regressive decoding phase.
+ In API-based environments, these weights represent the financial disparities of tiered pricing models. In particular, $\alpha$ reflects the substantial cost reductions (up to 90\%) offered by providers for cached context, while $\beta$ captures the significantly higher billing rates for generated tokens. By tuning these parameters, ETC provides a platform-agnostic framework to evaluate the economic and technical viability of deep search agents across both local backends and commercial APIs.
+ 
+\input{latex/figure_ranking}
+
+
+\section{Experimental Results}
+\paragraph{One-shot Reranking Effectiveness.}
+We evaluate how reasoning effort and model scale influence listwise reranking performance to identify an optimal configuration prior to full deep search. Using the original query, we perform one-shot retrieval with \textit{qwen3-embedding-8b} to obtain the top 100 candidate documents. We treat evidence documents as ground-truth relevance labels. Results with gold documents---those containing the final answer---show identical trends (see \Cref{tab:retrieval_gold}).
+% \paragraph{One-shot Reranking Effectiveness.} We evaluate the impact of reasoning effort and model scale on listwise reranking to identify an optimal configuration before full deep search. The original query is used for one-shot retrieval with qwen3-embedding-8b, returning the top-100 candidates. We treat evidence documents as ground-truth relevance; results using gold documents (those containing the final answer) show identical trends and are reported in \cref{tab:retrieval_gold}.
+
+\Cref{tab:retrieval_evidence} reports reranking results on top-$d$ candidates ($d \in \{10,20,50\}$) using oss-20b and oss-120b under low and medium reasoning budgets. Across all settings, oss-120b consistently outperforms oss-20b.
+Overall, effectiveness improves monotonically within each $d$ block, with oss-120b under medium reasoning achieving the best results (e.g., NDCG@5 = 46.05 at $d=50$). Increasing reasoning budget improves ranking quality for both models, with larger gains for oss-20b, especially at higher $d$, where reranking is more difficult. For instance, at $d=50$, medium reasoning improves NDCG@5 by ~4 points for oss-20b.
+
+However, increasing $d$ has the strongest effect. Moving from $d=10$ to $d=20$ yields ~5--7 NDCG@5 points, with an additional ~3.5--10 points from $d=20$ to $d=50$. Consequently, an oss-120b model with medium reasoning at a given $d$ can still underperform an oss-20b model with low reasoning at the next higher $d$ level.
+
+\input{latex/figure_deep_search}
+\input{latex/table_deep_search}
+
+\paragraph{Reranking Token Usage.} \Cref{fig:recall_vs_etc} shows Recall@5 improvement per additional one million effective tokens (ETC). Since per-token costs differ across model sizes, ETC is not used for cross-size comparison; instead, it is used to evaluate relative efficiency within each model family.
+
+We focus on Recall@5 because only the top-5 reranked documents are passed to the downstream agent.
+Results are reported for $\alpha=0.1$ only,
+as fewer than 3\% of input tokens are cached
+in this setting, and varying $\alpha$ does not noticeably impact the observed trends; full results are in~\Cref{fig:recall_vs_etc_all}.
+
+For oss-120b, increasing reasoning effort has limited impact at $d<50$, with noticeable gains only at $d=50$. In contrast, oss-20b benefits from higher reasoning across all $d$. However, when normalized by ETC, low reasoning is the most efficient setting for oss-20b due to the increased $\beta$ cost from 3 to 5 and 7.
+
+We therefore adopt low reasoning budgets for reranking in the full pipeline. This is motivated by the fact that agent-generated queries are typically simpler than the original one-shot query, reducing the need for higher reranking effort. A brief analysis of average per-query reasoning tokens for reranking (Appendix~\ref{app:token_count_analysis}) further supports this choice.
+
+
+\paragraph{Deep Research Effectiveness.}
+\Cref{tab:deep_search} reports end-to-end results for oss-20b and oss-120b under low/medium/high reasoning, with optional listwise reranking at depths $d\in\{0,10,20,50\}$ (rerankers use low reasoning). In all cases, the final top-5 candidates are passed to the search agent.
+
+Using accuracy and recall as primary metrics, three trends emerge. First, for fixed model size and ranking depth, increasing reasoning effort consistently improves both metrics. Gains are larger for oss-20b than oss-120b (e.g., low vs.\ high reasoning within each $d$ block), and oss-20b with high reasoning is more effective than oss-120b with low reasoning, underscoring the importance of reasoning budget relative to model scale.
+
+Second, for fixed model size and reasoning effort, increasing $d$ improves both recall and accuracy. However, under high reasoning at $d=50$, the models differ by $<3$ recall points but $\sim7$ accuracy points, suggesting that while retrieval improves similarly, oss-20b is less effective at converting these gains into correct final answers.
+
+Finally, increasing $d$ only slightly reduces the number of search calls (up to 12\% for oss-120b-high at $d=50$ vs.\ 0), indicating that improvements primarily stem from better retrieval rather than changes in search behavior.
+
+
+
+\paragraph{Deep Research Token Usage.}
+\Cref{fig:accuracy_vs_etc} plots accuracy gains vs.\ additional ETC (per 10M tokens). 
+We focus on $\beta=3$, since ETC
+is dominated by input tokens in both search and
+reranking, and varying the output premium does
+not qualitatively change the observed trends (full results in~\Cref{fig:accuracy_vs_etc_all}).
+
+
+Reranking yields strong gains for both models. Under low reasoning, increasing depth from \(d=0\) to \(d \in \{10,20,50\}\) gives large accuracy improvements at modest ETC. Under medium/high reasoning, gains persist for \(d \le 20\), but increasing from \(d=20\) to \(d=50\) shows diminishing returns.
+
+\input{latex/table_latency}
+
+For each model, medium reasoning with deeper reranking matches high reasoning with shallow/no reranking at lower ETC, indicating that allocating budget to reranking is often more cost-effective than increasing search-agent reasoning, especially for oss-120b.
+
+\paragraph{Latency Analysis.}
+\Cref{tab:latency} reports the average latency (seconds per query) for the larger oss-120b model across low, medium, and high reasoning settings. Latency is implementation-dependent; we report total wall-clock time normalized by the number of completed queries. All experiments use 32 threads, and reranking is batched via a queue (maximum size 16, maximum wait time 2000~ms, idle flush 500~ms).
+
+As expected, latency increases with reranking depth under low and medium reasoning. In contrast, under high reasoning, latency decreases, driven by fewer search calls and concurrent utilization of the reranker and search agent. Overall, medium reasoning with moderate reranking depth provides the most favorable tradeoff: it is substantially faster than high reasoning while improving end-to-end accuracy and reducing ETC.
+
+\input{latex/table_deep_search_pointwise}
+\paragraph{Heterogeneous Setup.}
+Previous sections assume a homogeneous setup where the same model is used for both the agent and reranker, and ETC depends only on token volume. We now consider a heterogeneous setting to generalize the efficiency--effectiveness tradeoff.
+
+We use qwen3-reranker-0.6b as a cross-encoder (prompt in \Cref{fig:reranking-prompt-pointwise}), restricted to binary (yes/no) outputs, and rank documents using the logits of the \textit{yes} token. \Cref{tab:deep_search_pointwise} shows that even lightweight rerankers improve end-to-end accuracy and recall, though with smaller gains than the homogeneous setup (e.g., 52.91\% vs.\ 55.97\% accuracy for oss-20b-high at $d=50$, and 66.63\% vs.\ 71.29\% recall). All trends remain consistent, with performance improving as $d$ increases.
+We generalize ETC as:
+\begin{equation}
+\textrm{ETC} = \textrm{ETC}_{agent} + \gamma \cdot \textrm{ETC}_{reranker}
+\end{equation}
+where $\gamma$ reflects relative inference FLOPs. For qwen3-reranker-0.6b vs.\ gpt-oss-20b, $\gamma = 0.32$ (Appendix~\ref{app:gflops}).
+
+\Cref{fig:accuracy_vs_etc_pointwise} plots accuracy gains per 10M tokens. Results use median $\alpha$ and $\beta$, with similar trends across all values (\Cref{fig:accuracy_vs_etc_all_pointwise}). Since $\gamma \ll 1$, cross-encoder reranking is more cost-effective than listwise reranking. 
+%It also uses fewer tokens, producing a single output token per document, whereas listwise reranking generates ranked document ids and reasoning tokens.
+Additionally, listwise reranking at $d=50$ incurs input duplication due to overlapping sliding windows (each document appears $\sim$1.6$\times$ on average), making depth scaling less efficient. Thus, while listwise reranking achieves slightly higher peak accuracy, cross-encoders are preferable when efficiency is the priority.
+\input{latex/figure_deep_search_pointwise}
+
+\section{Conclusion}
+We study how to allocate reasoning budget in deep research agents, focusing on listwise reranking. Reranking consistently improves retrieval and end-to-end accuracy, while increasing search-time reasoning yields diminishing returns at higher token cost. Using the effective token cost (ETC) metric, we show that moderate reranking is often more cost-effective than increasing reasoning during search.
+
+Separately, our latency analysis shows that moderate reranking can also reduce end-to-end latency compared to high reasoning settings, providing a better efficiency--performance tradeoff.
+We further show that heterogeneous setups with lightweight cross-encoder rerankers improve efficiency, offering favorable accuracy--cost tradeoffs despite slightly lower peak performance than homogeneous listwise reranking. Overall, these results identify reranking as a key lever for building efficient deep research systems.
+
+\section*{Acknowledgments}
+This research was supported in part by the Natural Sciences and Engineering Research Council (NSERC) of Canada. 
+Additional funding was provided by Snowflake and the Institute of Information \& Communications Technology Planning \& Evaluation (IITP) grant funded by the Korean Government (MSIT) (No.\ RS-2024-00457882, National AI Research Lab Project).
+The authors thank Zijian Chen, Xueguang Ma, and other BrowseComp-Plus authors for providing the dataset, codebase, and helpful feedback.
+The authors are also grateful to Sayeh Sharify for guidance on FLOPs calculation.
+
+\section*{Limitations}
+First, we focus on the gpt-oss family; extending experiments to commercial models with controllable reasoning effort would strengthen generality.
+
+Second, experiments use BrowseComp-Plus with a fixed, human-verified corpus rather than live web search, so results may not fully transfer to settings relying on external search APIs.
+
+Third, reranking is implemented as a fixed top-$d$ selection. A learned relevance model that adaptively selects a variable-sized subset could better filter redundant or irrelevant context. Finally, we retain full interaction history with automatic truncation at 128k tokens; explicit compression or summarization could further reduce token usage and improve efficiency.
+
+% Bibliography entries for the entire Anthology, followed by custom entries
+%\bibliography{anthology,custom}
+% Custom bibliography entries only
+\bibliography{main}
+
+\clearpage
+\appendix
+\input{latex/table_hardware}
+\vspace{-0.3cm}
+\section{Hardware Configuration}
+\noindent \Cref{tab:hardware_all} summarizes the hardware configuration used across all experiments. In end-to-end runs, reranking—when enabled—is performed on a dedicated GPU to prevent interference with KV-cache utilization and overall throughput. When reranking is active, the retriever is co-located with the reranking LLM; otherwise, it is co-located with the search agent. Unless otherwise specified, all experiments use NVIDIA H200 NVL (141\,GB) GPUs; the heterogeneous setup uses NVIDIA RTX PRO 6000 Blackwell (96\,GB).
+
+\section{LLM Prompts}
+\Cref{fig:search-prompt,fig:reranking-prompt,fig:reranking-prompt-pointwise,fig:judging-prompt} show the prompt templates for deep search, listwise reranking, cross-encoder reranking, and LLM-as-a-judge evaluation, respectively.
+\label{sec:appendix}
+
+
+
+\section{Complete Reranking Results}
+\label{app:complete_reranking_results}
+
+\Cref{tab:retrieval_gold} reports reranking effectiveness under different model sizes and reasoning budgets using gold documents for query relevance assessment. Consistent with the results obtained with evidence documents, both model families benefit from increasing the number of reranked candidates and using a medium reasoning budget. The largest gains are observed for the oss-120b model with medium reasoning when reranking the top 50 candidates.
+
+
+
+\input{latex/figure_search_prompt}
+\input{latex/figure_ranking_prompt}
+\input{latex/figure_ranking_prompt_pointwise}
+\input{latex/figure_judging_prompt}
+
+\section{Token Count Analysis}
+\label{app:token_count_analysis}
+We analyze reranker token usage across query types and reasoning budgets. As shown in \Cref{tab:avg-reasoning-tokens-for-ranking}, reranking queries generated by the search agent consistently require fewer reasoning tokens than the original one-shot query across all settings.
+\input{latex/table_ranking_gold} 
+Moreover, higher reasoning effort during query generation further reduces reranking token consumption. For example, for oss-120b at $d=50$, the original query requires 4809.54 tokens, whereas high-effort agent-generated queries reduce this to 3764.48 tokens. This inverse relationship supports the observation that agent-refined queries are easier to rerank, justifying lower reranking budgets in the main experiments.
+
+\input{latex/table_token_deep_search}
+
+
+
+\Cref{tab:retrieval_token_stats} shows the raw token counts for reranking experiments. Input token counts are identical for $d \leq 20$ due to identical reranking prompts, while slight variations arise at $d=50$ due to the sliding-window procedure. In all cases, candidate document content dominates the prompt, resulting in most input tokens being non-cached, and the majority of output tokens corresponding to reasoning rather than structured output.
+
+\Cref{tab:deep_search_tokens} reports raw token counts for end-to-end deep search. When $d=0$, no reranking tokens are used. Input tokens dominate overall usage for both search and reranking; however, most search input tokens are cached due to multi-turn history, while reranking inputs are largely non-cached. An exception is oss-120b under high reasoning, where cached search inputs drop significantly as the 128k context limit is reached and automatic truncation is applied.
+
+Finally, \Cref{tab:deep_search_tokens_pointwise} reports raw token counts for the heterogeneous setup with qwen3-reranker-0.6b as a cross-encoder reranker. Comparing corresponding rows in \Cref{tab:deep_search_tokens,tab:deep_search_tokens_pointwise} shows that for $d<50$, pointwise reranking uses more input tokens: although its prompt is shorter, inference is repeated per document, whereas listwise reranking applies a longer prompt once per query. At $d=50$, however, listwise reranking incurs additional input overhead due to overlapping sliding windows, where each document appears $\sim$1.6$\times$ on average (window size 20, stride 10).
+\input{latex/table_average_reason_token_for_ranking}
+\input{latex/table_token_deep_search_pointwise}
+
+\section{Complete ETC Analysis}
+\input{latex/figure_ranking_appendix}
+\input{latex/figure_deep_search_appendix}
+\input{latex/figure_deep_search_pointwise_appendix}
+\Cref{fig:recall_vs_etc_all} shows the percentage improvement in Recall@5 as a ETC per one million tokens. For a fixed output premium $\beta$, all values of the cached-token discount $\alpha$ yield nearly identical trends, since the vast majority of input tokens are non-cached.
+
+\Cref{fig:accuracy_vs_etc_all} shows the percentage improvement in accuracy as a function of ETC per ten million tokens. For a fixed cached-token discount $\alpha$, all values of the output premium $\beta$ yield nearly identical trends, since both for reranking and search the vast majority of the consumed tokens are input tokens. 
+Looking at each column, a notable pattern emerges when cached tokens are discounted less aggressively (i.e., \(\alpha \ge 0.3\)): enabling reranking with moderate depths (\(d = 20\)) can shift the tradeoff curve up and to the left, improving accuracy while maintaining comparable---and in some settings even lower---ETC relative to the previous reranking depth.
+
+\Cref{fig:accuracy_vs_etc_all_pointwise} shows the same analysis for the heterogeneous setup. Due to the lower relative inference FLOPs of the cross-encoder reranker, the gains are more pronounced at a lower ETC increase.
+
+\section{Cross-Run Variance}
+\label{app:cross-run variance}
+To evaluate the robustness of the \texttt{oss-120b-med} search agent, we conduct five independent trials (see \Cref{tab:run_variance}). Although reranking is deterministic ($T=0$), we observe only modest variance in recall ($58.85\% \pm 0.94$), indicating that stochasticity in the upstream query generation stage has limited impact on the retrieved set. 
+While the final reasoning stage operates at the default temperature ($T=1.0$) to encourage diverse query generation, end-to-end accuracy remains stable, with a narrow confidence interval of $52.27\% \pm 1.45$. These results suggest that the agent is highly consistent: the slight increase in variance from recall to accuracy is expected due to the compounding effects of multi-step reasoning, yet the absolute deviation remains sufficiently small to ensure reliable performance across independent runs.
+
+\section{Inference FLOPs/Token Estimation}
+\label{app:gflops}
+
+Extending the ETC metric to a heterogeneous setting with different reranker and search agent models requires estimating their relative inference cost in GFLOPs per token. \Cref{tab:arch} summarizes the architectural parameters extracted from publicly available configuration files.\footnote{\url{https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/main/config.json}, \url{https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json}.}
+
+
+
+Applying Equation~\ref{eq:flops_total} yields estimated computational costs of 2.58 GFLOPs/token for qwen3-reranker-0.6b and 7.96 GFLOPs/token for gpt-oss-20b, resulting in a normalization factor of $\gamma = 2.58/7.96 \approx 0.32$.
+
+
+
+\paragraph{FLOPs Calculation.}
+Inference cost is estimated by counting the floating-point multiply-accumulate operations required per decoded token under KV-cache decoding. For a transformer with $L$ layers, the per-layer cost is decomposed into projection, attention, and feed-forward components, defined as follows:
+\vspace{-0.3cm}
+\begin{align}
+\label{eq:flops_total}
+\text{FLOPs/token} &\approx \sum_{\ell=1}^{L}
+\left(
+F^{\text{proj}}_\ell +
+F^{\text{attn}}_\ell +
+F^{\text{mlp}}_\ell
+\right) \\
+F^{\text{proj}}_\ell &= 4d^2 \cdot (1 + r_{\text{attn}}) \\
+F^{\text{attn}}_\ell &= 2d \cdot T_\ell^{\text{eff}} \\
+F^{\text{mlp}}_\ell &= 2k \cdot \alpha \cdot d \cdot d_{\text{ff}}
+\end{align}
+\noindent where:
+\begin{itemize}[ nosep]
+    \item $d$: hidden dimension.
+    \item $r_{\text{attn}} = n_{\text{kv}} / n_{\text{q}}$: grouped-query attention factor, which equals 1 in standard multi-head attention.
+    \item $T_\ell^{\text{eff}}$: effective context length at layer $\ell$, defined as:
+\end{itemize}
+\begin{equation}
+T_\ell^{\text{eff}} =
+\begin{cases}
+T, & \text{full-attention layers} \\
+W, & \text{sliding-window layers}
+\end{cases}
+\vspace{-0.1cm}
+\end{equation}
+\begin{itemize}[nosep]
+    \item $k$: number of active experts per token ($k=1$ for dense models).
+    \item $\alpha$: activation factor ($\alpha=3$ for SwiGLU, $\alpha=2$ for GELU).
+    \item $d_{\text{ff}}$: feed-forward or expert dimension.
+\end{itemize}
+\vspace{0.1cm}
+
+\noindent The projection term accounts for query, key, value, and output linear transformations. The attention term scales linearly with effective context length due to KV-cache decoding, eliminating quadratic dependence. The MLP term accounts only for active parameters, enabling direct applicability to Mixture-of-Experts (MoE) architectures.
+\input{latex/table_token_ranking}
+\input{latex/table_variance}
+\input{latex/table_model_config}
+\section{Use of LLMs}
+During manuscript preparation, ChatGPT and Gemini were employed to assist with language refinement, grammatical correction, formatting of selected figures and tables, and the generation of short scripts for aggregating experimental results.
+
+\end{document}
+

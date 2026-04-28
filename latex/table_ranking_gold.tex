@@ -1,0 +1,25 @@
+\begin{table}[tbh]
+\centering
+\caption{Reranking effectiveness in a one-shot setting: the full question is used as the query, with qwen3-embedding-8b retrieving 100 candidates. The top $d \in \{10,20,50\}$ are reranked using oss-20b and oss-120b listwise rerankers under low/medium reasoning. Relevance is defined using gold documents.}
+\vspace{-0.2cm}
+\label{tab:retrieval_gold}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Retriever/Reranker} & \textbf{d} & \textbf{NDCG@5} & \textbf{NDCG@10} & \textbf{Recall@5} & \textbf{Recall@10} \\ \midrule
+(0) qwen3-emb-8b & 0 & 16.88 & 19.47 & 19.03 & 26.06 \\ \midrule
+(1a) oss-20b-low & 10 & 24.28 & 24.85 & 23.37 & 26.06 \\
+(1b) oss-20b-med & 10 & 25.28 & 25.53 & 23.97 & 26.06 \\
+(1c) oss-120b-low & 10 & 26.21 & 26.17 & 24.67 & 26.06 \\
+(1d) oss-120b-med & 10 & 26.56 & 26.61 & 24.40 & 26.06 \\ \midrule
+(2a) oss-20b-low & 20 & 27.57 & 28.11 & 27.53 & 30.54 \\
+(2b) oss-20b-med & 20 & 30.18 & 30.48 & 29.32 & 31.87 \\
+(2c) oss-120b-low & 20 & 31.31 & 31.33 & 30.08 & 31.97 \\
+(2d) oss-120b-med & 20 & 31.96 & 31.80 & 30.90 & 32.37 \\ \midrule
+(3a) oss-20b-low & 50 & 31.23 & 31.77 & 31.29 & 34.28 \\
+(3b) oss-20b-med & 50 & 34.59 & 35.03 & 34.61 & 37.41 \\
+(3c) oss-120b-low & 50 & 37.90 & 37.82 & 37.26 & 39.14 \\
+(3d) oss-120b-med & 50 & 39.68 & 39.54 & 38.52 & 40.33 \\ \bottomrule
+\end{tabular}}
+\vspace{-0.3cm}
+\end{table}

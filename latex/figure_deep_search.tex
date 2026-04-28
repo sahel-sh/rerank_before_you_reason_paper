@@ -1,0 +1,23 @@
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/etc_Acc_120b_Avg_a0.1_b3_g1.0.pdf}
+        \caption{\textbf{$\alpha=0.1, \beta=3$}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/etc_Acc_120b_Avg_a0.3_b3_g1.0.pdf}
+        \caption{\textbf{$\alpha=0.3, \beta=3$}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/etc_Acc_120b_Avg_a0.5_b3_g1.0.pdf}
+        \caption{\textbf{$\alpha=0.5, \beta=3$}}
+    \end{subfigure}
+    \vspace{-3mm}\caption{Accuracy gains vs.\ effective cost (per 10M tokens) for oss-20b and oss-120b under low/medium/high reasoning with reranking depths $d \in \{0,10,20,50\}$; top-5 candidates are passed to the search agent in all cases.}
+    \vspace{-4mm}
+    \label{fig:accuracy_vs_etc}
+\end{figure*}
